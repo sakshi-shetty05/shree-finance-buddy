@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
+import faviconUrl from "../assets/shree-mascot.png?url";
 
 function NotFoundComponent() {
   return (
@@ -86,10 +87,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/2beb2368-9147-40e1-b718-dfc50c76d75c/id-preview-f9adf1fa--a1842f8e-6ad7-4739-a572-d20a3511862c.lovable.app-1778683657233.png" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: faviconUrl },
     ],
   }),
   shellComponent: RootShell,
