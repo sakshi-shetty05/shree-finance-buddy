@@ -1,75 +1,99 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { TrendingUp, TrendingDown, Minus, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Newspaper, ExternalLink, TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { getFinanceNews } from "@/lib/news.functions";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/_app/news")({
   head: () => ({ meta: [{ title: "News — GULLAK" }] }),
   component: News,
 });
 
-const news = [
-  {
-    title: "RBI keeps repo rate unchanged at 6.5%",
-    summary: "Central bank holds rates steady, citing stable inflation outlook.",
-    why: "Loan EMIs and FD rates likely to stay where they are.",
-    sentiment: "neutral",
-  },
-  {
-    title: "IT stocks rally as Infosys posts strong Q3 results",
-    summary: "Infosys beat expectations on revenue and raised its FY guidance.",
-    why: "Your TCS and Infosys holdings could see positive movement.",
-    sentiment: "positive",
-  },
-  {
-    title: "Fuel prices may rise next week",
-    summary: "Global crude trends suggest a 3-5% bump at the pump.",
-    why: "Your travel expenses could go up — consider adjusting your budget.",
-    sentiment: "negative",
-  },
-  {
-    title: "Reliance announces new retail expansion",
-    summary: "Reliance plans to open 1,000 new stores across tier-2 cities.",
-    why: "Could be a long-term tailwind for RELIANCE stock.",
-    sentiment: "positive",
-  },
-];
-
-const tone: Record<string, { label: string; cls: string; Icon: any }> = {
-  positive: { label: "Positive", cls: "bg-profit/15 text-profit", Icon: TrendingUp },
-  negative: { label: "Negative", cls: "bg-loss/15 text-loss", Icon: TrendingDown },
-  neutral:  { label: "Neutral",  cls: "bg-muted text-muted-foreground", Icon: Minus },
-};
+const sentimentStyles = {
+  positive: { icon: TrendingUp, label: "Bullish", cls: "bg-profit/15 text-profit" },
+  negative: { icon: TrendingDown, label: "Bearish", cls: "bg-loss/15 text-loss" },
+  neutral: { icon: Minus, label: "Neutral", cls: "bg-secondary text-secondary-foreground" },
+} as const;
 
 function News() {
+  const fetchNews = useServerFn(getFinanceNews);
+  const { data, isLoading } = useQuery({
+    queryKey: ["finance-news"],
+    queryFn: () => fetchNews(),
+    staleTime: 5 * 60 * 1000,
+  });
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-8">
       <div>
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">Today, decoded</h1>
-        <p className="text-foreground/65 mt-1">Finance news — explained for you, not at you.</p>
+        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">Finance, decoded</h1>
+        <p className="text-foreground/65 mt-1">
+          Live business news from across India — with sentiment so you know if it's good or bad for the market.
+        </p>
       </div>
 
-      <div className="grid gap-4">
-        {news.map((n) => {
-          const t = tone[n.sentiment];
+      {data?.error && (
+        <div className="rounded-2xl bg-loss/10 border border-loss/30 text-loss p-4 text-sm">
+          Couldn't load news: {data.error}
+        </div>
+      )}
+
+      <div className="grid md:grid-cols-2 gap-5">
+        {isLoading &&
+          Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-56 rounded-3xl" />
+          ))}
+
+        {data?.news.map((n) => {
+          const s = sentimentStyles[n.sentiment];
           return (
-            <article key={n.title} className="rounded-3xl bg-card border border-border p-6 shadow-card hover:shadow-glow transition-all">
-              <div className="flex items-start justify-between gap-3">
-                <h3 className="font-bold text-lg leading-snug flex-1">{n.title}</h3>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold inline-flex items-center gap-1.5 ${t.cls}`}>
-                  <t.Icon className="size-3" /> {t.label}
-                </span>
-              </div>
-              <p className="text-sm text-foreground/70 mt-2 leading-relaxed">{n.summary}</p>
-              <div className="mt-4 rounded-2xl bg-secondary/60 border border-border p-3.5 flex gap-2.5">
-                <Sparkles className="size-4 text-primary shrink-0 mt-0.5" />
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-widest text-primary">Why this matters</div>
-                  <div className="text-sm mt-0.5">{n.why}</div>
+            <a
+              key={n.uuid}
+              href={n.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-3xl bg-card border border-border overflow-hidden shadow-card hover:shadow-glow hover:-translate-y-0.5 transition-all flex flex-col"
+            >
+              {n.imageUrl ? (
+                <img src={n.imageUrl} alt="" className="w-full h-40 object-cover" loading="lazy" />
+              ) : (
+                <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-accent/20 grid place-items-center">
+                  <Newspaper className="size-10 text-primary/60" />
+                </div>
+              )}
+              <div className="p-5 flex-1 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-foreground/60 uppercase tracking-wide">
+                    {n.source}
+                  </span>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${s.cls}`}>
+                    <s.icon className="size-3" /> {s.label}
+                  </span>
+                </div>
+                <h3 className="font-bold text-lg leading-snug line-clamp-3">{n.title}</h3>
+                {n.description && (
+                  <p className="text-sm text-foreground/65 line-clamp-3">{n.description}</p>
+                )}
+                <div className="mt-auto flex items-center justify-between text-xs text-foreground/55">
+                  <div className="flex flex-wrap gap-1.5">
+                    {n.entities.slice(0, 3).map((e) => (
+                      <span key={e} className="rounded-md bg-secondary px-2 py-0.5 text-[10px] font-semibold">
+                        {e}
+                      </span>
+                    ))}
+                  </div>
+                  <ExternalLink className="size-3.5 group-hover:text-primary transition-colors" />
                 </div>
               </div>
-            </article>
+            </a>
           );
         })}
       </div>
+
+      {!isLoading && data?.news.length === 0 && !data?.error && (
+        <div className="text-center py-10 text-foreground/60">No news right now. Check back in a few minutes.</div>
+      )}
     </div>
   );
 }

@@ -14,7 +14,153 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      expenses: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          spent_on: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          category: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          spent_on?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          spent_on?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      lesson_progress: {
+        Row: {
+          completed_at: string
+          id: string
+          lesson_slug: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          id?: string
+          lesson_slug: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          id?: string
+          lesson_slug?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      portfolio: {
+        Row: {
+          avg_price: number
+          id: string
+          shares: number
+          symbol: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avg_price?: number
+          id?: string
+          shares?: number
+          symbol: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avg_price?: number
+          id?: string
+          shares?: number
+          symbol?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          coins: number
+          created_at: string
+          display_name: string | null
+          id: string
+          last_active_date: string | null
+          monthly_budget: number
+          streak_days: number
+          updated_at: string
+          virtual_cash: number
+          xp: number
+        }
+        Insert: {
+          coins?: number
+          created_at?: string
+          display_name?: string | null
+          id: string
+          last_active_date?: string | null
+          monthly_budget?: number
+          streak_days?: number
+          updated_at?: string
+          virtual_cash?: number
+          xp?: number
+        }
+        Update: {
+          coins?: number
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          last_active_date?: string | null
+          monthly_budget?: number
+          streak_days?: number
+          updated_at?: string
+          virtual_cash?: number
+          xp?: number
+        }
+        Relationships: []
+      }
+      trades: {
+        Row: {
+          created_at: string
+          id: string
+          price: number
+          shares: number
+          side: string
+          symbol: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          price: number
+          shares: number
+          side: string
+          symbol: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          price?: number
+          shares?: number
+          side?: string
+          symbol?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
