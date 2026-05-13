@@ -73,13 +73,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { name: "description", content: "Gullak is an AI-guided finance platform for beginners to learn, practice, and manage money." },
       { name: "author", content: "Lovable" },
       { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:description", content: "Gullak is an AI-guided finance platform for beginners to learn, practice, and manage money." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Lovable App" },
+      { name: "twitter:description", content: "Gullak is an AI-guided finance platform for beginners to learn, practice, and manage money." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/2beb2368-9147-40e1-b718-dfc50c76d75c/id-preview-f9adf1fa--a1842f8e-6ad7-4739-a572-d20a3511862c.lovable.app-1778683657233.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/2beb2368-9147-40e1-b718-dfc50c76d75c/id-preview-f9adf1fa--a1842f8e-6ad7-4739-a572-d20a3511862c.lovable.app-1778683657233.png" },
     ],
     links: [
       {
@@ -108,18 +112,12 @@ function RootShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-import { AuthProvider } from "@/hooks/use-auth";
-import { Toaster } from "@/components/ui/sonner";
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Outlet />
-        <Toaster richColors position="top-right" />
-      </AuthProvider>
+      <Outlet />
     </QueryClientProvider>
   );
 }
